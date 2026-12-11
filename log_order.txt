@@ -1,0 +1,130 @@
+
+---------------- CONSOLE LOG ------------------------------------------------------------------------
+2026-12-09T18:15:03.145+01:00  INFO 40936 --- [langchain4j-demo] [nio-9292-exec-8] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "You are an ecommerce customer support assistant.\n\nWhen a customer asks about an order,\nuse the available tools to get the real order information.\n\nDo not invent order status.\nKeep your response concise and helpful.\n"
+  }, {
+    "role" : "user",
+    "content" : "Has a refund been initiated for ORD-1006 or should I wait a bit longer?"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ {
+    "type" : "function",
+    "function" : {
+      "name" : "getOrderStatus",
+      "description" : "Get the current status and delivery information for an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  }, {
+    "type" : "function",
+    "function" : {
+      "name" : "cancelOrder",
+      "description" : "Cancel an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  } ]
+}
+
+2026-12-09T18:15:06.791+01:00  INFO 40936 --- [langchain4j-demo] [nio-9292-exec-8] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 445], [content-type: application/json; charset=utf-8], [date: Wed, 09 Dec 2026 17:15:06 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-09T17:15:06.7885415Z","message":{"role":"assistant","content":"","tool_calls":[{"id":"call_0ga744da","function":{"index":0,"name":"getOrderStatus","arguments":{"orderId":"ORD-1006"}}}]},"done":true,"done_reason":"stop","total_duration":3637186400,"load_duration":10385700,"prompt_eval_count":252,"prompt_eval_cached_count":229,"prompt_eval_duration":887825000,"eval_count":21,"eval_duration":2732783000}
+
+TOOL CALLED -> getOrderStatus(ORD-1006)
+Hibernate: select oe1_0.id,oe1_0.currentLocation,oe1_0.customerName,oe1_0.expectedDelivery,oe1_0.order_id,oe1_0.paymentStatus,oe1_0.productName,oe1_0.status,oe1_0.totalAmount from orders oe1_0 where oe1_0.order_id=?
+2026-12-09T18:15:07.332+01:00  INFO 40936 --- [langchain4j-demo] [nio-9292-exec-8] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "You are an ecommerce customer support assistant.\n\nWhen a customer asks about an order,\nuse the available tools to get the real order information.\n\nDo not invent order status.\nKeep your response concise and helpful.\n"
+  }, {
+    "role" : "user",
+    "content" : "Has a refund been initiated for ORD-1006 or should I wait a bit longer?"
+  }, {
+    "role" : "assistant",
+    "tool_calls" : [ {
+      "id" : "call_0ga744da",
+      "function" : {
+        "name" : "getOrderStatus",
+        "arguments" : {
+          "orderId" : "ORD-1006"
+        }
+      }
+    } ]
+  }, {
+    "role" : "tool",
+    "content" : "{\"id\":10,\"orderId\":\"ORD-1006\",\"customerName\":\"Anjali Mehta\",\"productName\":\"iPad Air\",\"status\":\"CANCELLED\",\"currentLocation\":\"Chennai Warehouse\",\"expectedDelivery\":null,\"totalAmount\":69900.00,\"paymentStatus\":\"REFUNDED\"}"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ {
+    "type" : "function",
+    "function" : {
+      "name" : "getOrderStatus",
+      "description" : "Get the current status and delivery information for an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  }, {
+    "type" : "function",
+    "function" : {
+      "name" : "cancelOrder",
+      "description" : "Cancel an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  } ]
+}
+
+2026-12-09T18:15:12.377+01:00  INFO 40936 --- [langchain4j-demo] [nio-9292-exec-8] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 366], [content-type: application/json; charset=utf-8], [date: Wed, 09 Dec 2026 17:15:12 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-09T17:15:12.3755649Z","message":{"role":"assistant","content":"A refund has been initiated for ORD-1006."},"done":true,"done_reason":"stop","total_duration":5041237800,"load_duration":10665500,"prompt_eval_count":203,"prompt_eval_cached_count":92,"prompt_eval_duration":3584721000,"eval_count":12,"eval_duration":1427993000}
+

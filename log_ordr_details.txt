@@ -1,0 +1,142 @@
+
+http://localhost:9292/api/ai-support/order?message=Give me details about order ORD-1009
+Order ORD-1009 is currently in the PROCESSING stage.
+It is located at the Kochi Warehouse and is expected to be delivered on 2026-10-07.
+The total amount for this order is ₹74,999.00, and the payment status is PAID.
+
+----------------------------------------------------  CONSOLE LOG --------------------------------------------------------------------------
+
+2026-12-10T15:26:00.049+01:00  INFO 14100 --- [langchain4j-demo] [nio-9292-exec-2] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "You are an ecommerce customer support assistant.\n\nWhen a customer asks about an order,\nuse the available tools to get the real order information.\n\nDo not invent order status.\nKeep your response concise and helpful.\n"
+  }, {
+    "role" : "user",
+    "content" : "Give me details about order ORD-1009"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ {
+    "type" : "function",
+    "function" : {
+      "name" : "getOrderStatus",
+      "description" : "Get the current status and delivery information for an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  }, {
+    "type" : "function",
+    "function" : {
+      "name" : "cancelOrder",
+      "description" : "Cancel an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  } ]
+}
+------------- JACA COMMENT -------------------------------------------------------------------------------------------------------------
+Request sentt - and itt took 20s to get reesponsee (bellow)
+2026-12-10T15:26:20.596+01:00  INFO 14100  - 2026-12-10T15:26:00.049+01:00  INFO 14100
+Duration 20s (from down - total_duration":20 532 110 200 0
+-------------------------------------------------------------------------------------------------------------------------------------------
+
+2026-12-10T15:26:20.596+01:00  INFO 14100 --- [langchain4j-demo] [nio-9292-exec-2] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 448], [content-type: application/json; charset=utf-8], [date: Thu, 10 Dec 2026 14:26:20 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-10T14:26:20.5937189Z","message":{"role":"assistant","content":"","tool_calls":[{"id":"call_neprqh73","function":{"index":0,"name":"getOrderStatus","arguments":{"orderId":"ORD-1009"}}}]},"done":true,"done_reason":"stop","total_duration":20532110200,"load_duration":6254983800,"prompt_eval_count":243,"prompt_eval_cached_count":0,"prompt_eval_duration":11176620000,"eval_count":21,"eval_duration":3091997000}
+
+TOOL CALLED -> getOrderStatus(ORD-1009)
+Hibernate: select oe1_0.id,oe1_0.currentLocation,oe1_0.customerName,oe1_0.expectedDelivery,oe1_0.order_id,oe1_0.paymentStatus,oe1_0.productName,oe1_0.status,oe1_0.totalAmount from orders oe1_0 where oe1_0.order_id=?
+2026-12-10T15:26:20.608+01:00  INFO 14100 --- [langchain4j-demo] [nio-9292-exec-2] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "You are an ecommerce customer support assistant.\n\nWhen a customer asks about an order,\nuse the available tools to get the real order information.\n\nDo not invent order status.\nKeep your response concise and helpful.\n"
+  }, {
+    "role" : "user",
+    "content" : "Give me details about order ORD-1009"
+  }, {
+    "role" : "assistant",
+    "tool_calls" : [ {
+      "id" : "call_neprqh73",
+      "function" : {
+        "name" : "getOrderStatus",
+        "arguments" : {
+          "orderId" : "ORD-1009"
+        }
+      }
+    } ]
+  }, {
+    "role" : "tool",
+    "content" : "{\"id\":13,\"orderId\":\"ORD-1009\",\"customerName\":\"Arjun Nair\",\"productName\":\"PlayStation 5 Pro\",\"status\":\"PROCESSING\",\"currentLocation\":\"Kochi Warehouse\",\"expectedDelivery\":\"2026-10-07\",\"totalAmount\":74999.00,\"paymentStatus\":\"PAID\"}"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ {
+    "type" : "function",
+    "function" : {
+      "name" : "getOrderStatus",
+      "description" : "Get the current status and delivery information for an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  }, {
+    "type" : "function",
+    "function" : {
+      "name" : "cancelOrder",
+      "description" : "Cancel an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  } ]
+}
+
+2026-12-10T15:26:35.738+01:00  INFO 14100 --- [langchain4j-demo] [nio-9292-exec-2] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 543], [content-type: application/json; charset=utf-8], [date: Thu, 10 Dec 2026 14:26:35 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-10T14:26:35.7333292Z","message":{"role":"assistant","content":"Order ORD-1009 is currently in the PROCESSING stage. It is located at the Kochi Warehouse and is expected to be delivered on 2026-10-07. The total amount for this order is ₹74,999.00, and the payment status is PAID."},"done":true,"done_reason":"stop","total_duration":15121563000,"load_duration":10252700,"prompt_eval_count":201,"prompt_eval_cached_count":92,"prompt_eval_duration":5123051000,"eval_count":59,"eval_duration":9967393000}
+
+2026-12-10T15:51:15.193+01:00  WARN 14100 --- [langchain4j-demo] [l-1:housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=16m23s326ms289µs500ns).
