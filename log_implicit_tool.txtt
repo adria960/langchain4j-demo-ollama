@@ -1,0 +1,108 @@
+http://localhost:9292/api/ai-support?message=What is the status of ORD-1001?
+I have this response:
+I don't have information on the status of ORD-1001.
+Could you provide more context or details about what ORD-1001 refers to?
+This would help me give you a more accurate answer.
+
+2026-12-11T04:05:34.974+01:00  INFO 9068 --- [langchain4j-demo] [nio-9292-exec-4] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "user",
+    "content" : "What is the status of ORD-1001?"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ ]
+}
+
+2026-12-11T04:05:49.026+01:00  INFO 9068 --- [langchain4j-demo] [nio-9292-exec-4] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 501], [content-type: application/json; charset=utf-8], [date: Fri, 11 Dec 2026 03:05:49 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-11T03:05:49.0012592Z","message":{"role":"assistant","content":"I don't have information on the status of ORD-1001. Could you provide more context or details about what ORD-1001 refers to? This would help me give you a more accurate answer."},"done":true,"done_reason":"stop","total_duration":13922006400,"load_duration":7975054400,"prompt_eval_count":20,"prompt_eval_cached_count":0,"prompt_eval_duration":711845000,"eval_count":42,"eval_duration":5219424000}
+
+
+
+-------------------------------------------------------------------------------------------------------------
+http://localhost:9292/api/ai-support/order?message=What is the status of ORD-1001?
+The status of ORD-1001 is SHIPPED.
+It is currently located at the Bengaluru Distribution Center and is expected to be delivered on 2026-10-05.
+
+
+TOOL CALLED -> getOrderStatus(ORD-1001)
+Hibernate: select oe1_0.id,oe1_0.currentLocation,oe1_0.customerName,oe1_0.expectedDelivery,oe1_0.order_id,oe1_0.paymentStatus,oe1_0.productName,oe1_0.status,oe1_0.totalAmount from orders oe1_0 where oe1_0.order_id=?
+2026-12-11T04:16:00.635+01:00  INFO 9068 --- [langchain4j-demo] [nio-9292-exec-3] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "You are an ecommerce customer support assistant.\n\nWhen a customer asks about an order,\nuse the available tools to get the real order information.\n\nDo not invent order status.\nKeep your response concise and helpful.\n"
+  }, {
+    "role" : "user",
+    "content" : "What is the status of ORD-1001? "
+  }, {
+    "role" : "assistant",
+    "tool_calls" : [ {
+      "id" : "call_ti9k3prt",
+      "function" : {
+        "name" : "getOrderStatus",
+        "arguments" : {
+          "orderId" : "ORD-1001"
+        }
+      }
+    } ]
+  }, {
+    "role" : "tool",
+    "content" : "{\"id\":5,\"orderId\":\"ORD-1001\",\"customerName\":\"Rahul Sharma\",\"productName\":\"MacBook Pro 14\",\"status\":\"SHIPPED\",\"currentLocation\":\"Bengaluru Distribution Center\",\"expectedDelivery\":\"2026-10-05\",\"totalAmount\":189999.00,\"paymentStatus\":\"PAID\"}"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ {
+    "type" : "function",
+    "function" : {
+      "name" : "cancelOrder",
+      "description" : "Cancel an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  }, {
+    "type" : "function",
+    "function" : {
+      "name" : "getOrderStatus",
+      "description" : "Get the current status and delivery information for an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  } ]
+}
+
+2026-12-11T04:16:09.485+01:00  INFO 9068 --- [langchain4j-demo] [nio-9292-exec-3] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 466], [content-type: application/json; charset=utf-8], [date: Fri, 11 Dec 2026 03:16:09 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-11T03:16:09.4829921Z","message":{"role":"assistant","content":"The status of ORD-1001 is SHIPPED. It is currently located at the Bengaluru Distribution Center and is expected to be delivered on 2026-10-05."},"done":true,"done_reason":"stop","total_duration":8845685600,"load_duration":7726300,"prompt_eval_count":206,"prompt_eval_cached_count":92,"prompt_eval_duration":4014037000,"eval_count":38,"eval_duration":4808138000}

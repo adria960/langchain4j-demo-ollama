@@ -3,7 +3,13 @@ package com.jaca.service;
 import dev.langchain4j.service.SystemMessage;
 import dev.langchain4j.service.spring.AiService;
 
-@AiService
+import static dev.langchain4j.service.spring.AiServiceWiringMode.EXPLICIT;
+
+@AiService(
+        wiringMode = EXPLICIT,
+        chatModel = "ollamaChatModel",
+        tools = "orderTools"
+)
 public interface OrderSupportAIAgent {
 
     @SystemMessage("""

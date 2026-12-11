@@ -1,10 +1,13 @@
 package com.jaca.service;
 
-
 import dev.langchain4j.service.spring.AiService;
 
-@AiService
-public interface JavaTechAIAgent {
+import static dev.langchain4j.service.spring.AiServiceWiringMode.EXPLICIT;
 
+@AiService(
+        wiringMode = EXPLICIT,
+        chatModel = "ollamaChatModel"
+)
+public interface JavaTechAIAgent {
     String chat(String message);
 }
