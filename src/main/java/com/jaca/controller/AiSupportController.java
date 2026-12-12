@@ -1,5 +1,6 @@
 package com.jaca.controller;
 
+import com.jaca.dto.OrderSupportResponse;
 import com.jaca.model.OrderEntity;
 import com.jaca.service.JavaTechAIAgent;
 import com.jaca.service.OrderService;
@@ -51,4 +52,10 @@ public class AiSupportController {
         return orderSupportAIAgent.handleOrderInquiry(customerName, orderId, question);
     }
 
+    // Spring Boot's Jackson serializer will automatically return the Java record as a clean JSON object over REST:
+    @GetMapping("/order/structured")
+    public OrderSupportResponse structuredOrderSupport(@RequestParam String message) {
+        return orderSupportAIAgent.evaluateOrder(message);
+    }
+    // Instead of plain text, your browser will receive structured JSON ready for a frontend or downstream microservice.
 }

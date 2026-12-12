@@ -1,0 +1,143 @@
+
+(Note: If llama3.1 occasionally wraps the JSON in markdown backticks or fails to parse on complex schemas,
+you can enforce strict JSON mode in application.yaml or switch to qwen2.5-coder:14b
+which excels at structured JSON output)
+---------------------------------------------------------------------------------------------------------
+http://localhost:9292/api/ai-support/order/structured?message=Check status for ORD-1005
+RESPONSE
+{
+    "orderId": "ORD-1005",
+    "currentStatus": "DELAYED",
+    "actionRequired": true,
+    "customerMessage": "Your order ORD-1005 is currently delayed. We expect it to be delivered by 2026-10-08. You will receive an update if there are any further changes."
+}
+
+--------------- CONSOLE LOG ----------------------
+2026-12-12T01:34:34.192+01:00  INFO 32016 --- [langchain4j-demo] [nio-9292-exec-1] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "You are an ecommerce customer support assistant.\nUse the available tools to get the real order information.\nDo not invent order status.\n"
+  }, {
+    "role" : "user",
+    "content" : "Check status for ORD-1005\nYou must answer strictly in the following JSON format: {\n\"orderId\": (The order ID, e.g., ORD-1001; type: string),\n\"currentStatus\": (The current status from the database, e.g., SHIPPED, DELAYED, CANCELLED; type: string),\n\"actionRequired\": (True if the order is DELAYED or ON_HOLD and needs follow-up, otherwise false; type: boolean),\n\"customerMessage\": (A polite, concise message explaining the order status to the customer; type: string)\n}"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ {
+    "type" : "function",
+    "function" : {
+      "name" : "getOrderStatus",
+      "description" : "Get the current status and delivery information for an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  }, {
+    "type" : "function",
+    "function" : {
+      "name" : "cancelOrder",
+      "description" : "Cancel an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  } ]
+}
+
+2026-12-12T01:34:51.757+01:00  INFO 32016 --- [langchain4j-demo] [nio-9292-exec-1] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 447], [content-type: application/json; charset=utf-8], [date: Sat, 12 Dec 2026 00:34:51 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-12T00:34:51.734657Z","message":{"role":"assistant","content":"","tool_calls":[{"id":"call_kmyn9752","function":{"index":0,"name":"getOrderStatus","arguments":{"orderId":"ORD-1005"}}}]},"done":true,"done_reason":"stop","total_duration":17421179500,"load_duration":3918471300,"prompt_eval_count":340,"prompt_eval_cached_count":0,"prompt_eval_duration":10822982000,"eval_count":21,"eval_duration":2673519000}
+
+TOOL CALLED -> getOrderStatus(ORD-1005)
+Hibernate: select oe1_0.id,oe1_0.currentLocation,oe1_0.customerName,oe1_0.expectedDelivery,oe1_0.order_id,oe1_0.paymentStatus,oe1_0.productName,oe1_0.status,oe1_0.totalAmount from orders oe1_0 where oe1_0.order_id=?
+2026-12-12T01:34:52.189+01:00  INFO 32016 --- [langchain4j-demo] [nio-9292-exec-1] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "You are an ecommerce customer support assistant.\nUse the available tools to get the real order information.\nDo not invent order status.\n"
+  }, {
+    "role" : "user",
+    "content" : "Check status for ORD-1005\nYou must answer strictly in the following JSON format: {\n\"orderId\": (The order ID, e.g., ORD-1001; type: string),\n\"currentStatus\": (The current status from the database, e.g., SHIPPED, DELAYED, CANCELLED; type: string),\n\"actionRequired\": (True if the order is DELAYED or ON_HOLD and needs follow-up, otherwise false; type: boolean),\n\"customerMessage\": (A polite, concise message explaining the order status to the customer; type: string)\n}"
+  }, {
+    "role" : "assistant",
+    "tool_calls" : [ {
+      "id" : "call_kmyn9752",
+      "function" : {
+        "name" : "getOrderStatus",
+        "arguments" : {
+          "orderId" : "ORD-1005"
+        }
+      }
+    } ]
+  }, {
+    "role" : "tool",
+    "content" : "{\"id\":9,\"orderId\":\"ORD-1005\",\"customerName\":\"Vikas Singh\",\"productName\":\"Dell XPS 14\",\"status\":\"DELAYED\",\"currentLocation\":\"Delhi Distribution Center\",\"expectedDelivery\":\"2026-10-08\",\"totalAmount\":149999.00,\"paymentStatus\":\"PAID\"}"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ {
+    "type" : "function",
+    "function" : {
+      "name" : "getOrderStatus",
+      "description" : "Get the current status and delivery information for an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  }, {
+    "type" : "function",
+    "function" : {
+      "name" : "cancelOrder",
+      "description" : "Cancel an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  } ]
+}
+
+2026-12-12T01:35:08.824+01:00  INFO 32016 --- [langchain4j-demo] [nio-9292-exec-1] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 590], [content-type: application/json; charset=utf-8], [date: Sat, 12 Dec 2026 00:35:08 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-12T00:35:08.8223479Z","message":{"role":"assistant","content":"{\n\"orderId\": \"ORD-1005\",\n\"currentStatus\": \"DELAYED\",\n\"actionRequired\": true,\n\"customerMessage\": \"Your order ORD-1005 is currently delayed. We expect it to be delivered by 2026-10-08. You will receive an update if there are any further changes.\"\n}"},"done":true,"done_reason":"stop","total_duration":16631798200,"load_duration":9208400,"prompt_eval_count":299,"prompt_eval_cached_count":77,"prompt_eval_duration":7662691000,"eval_count":68,"eval_duration":8923275000}
+

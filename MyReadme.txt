@@ -66,3 +66,4 @@ Pattern 1 - Implicit tool
 Pattern 2 - @UserMessage with prompt variable
 http://localhost:9292/api/ai-support/order/inquiry?customerName=Rahul&orderId=ORD-1001&question=When%20will%20it%20arrive?
 
+Pattern 3

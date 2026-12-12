@@ -1,5 +1,6 @@
 package com.jaca.service;
 
+import com.jaca.dto.OrderSupportResponse;
 import dev.langchain4j.service.SystemMessage;
 import dev.langchain4j.service.UserMessage;
 import dev.langchain4j.service.V;
@@ -37,6 +38,16 @@ public interface OrderSupportAIAgent {
             @V("orderId") String orderId,
             @V("question") String question
     );
+
+    @SystemMessage("""
+            You are an ecommerce customer support assistant.
+            Use the available tools to get the real order information.
+            Do not invent order status.
+            """)
+    OrderSupportResponse evaluateOrder(String message);
+
+
+
 }
 
 
