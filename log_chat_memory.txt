@@ -1,0 +1,313 @@
+1. First turn (establishes context):
+http://localhost:9292/api/ai-support/order/memory?sessionId=user-1&message=Where%20is%20order%20ORD-1003?
+Order ORD-1003 is currently in the PROCESSING stage at the Mumbai Warehouse. It is expected to be delivered on 2026-10-07.
+
+-------------- CONSOLE LOG ---------------------------------------------------------------
+
+2026-12-12T02:06:41.491+01:00  INFO 34352 --- [langchain4j-demo] [nio-9292-exec-2] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "You are an ecommerce customer support assistant.\nUse the available tools to get the real order information.\nDo not invent order status. Keep your response concise and helpful.\n"
+  }, {
+    "role" : "user",
+    "content" : "Where is order ORD-1003?"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ {
+    "type" : "function",
+    "function" : {
+      "name" : "getOrderStatus",
+      "description" : "Get the current status and delivery information for an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  }, {
+    "type" : "function",
+    "function" : {
+      "name" : "cancelOrder",
+      "description" : "Cancel an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  } ]
+}
+
+2026-12-12T02:06:55.520+01:00  INFO 34352 --- [langchain4j-demo] [nio-9292-exec-2] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 447], [content-type: application/json; charset=utf-8], [date: Sat, 12 Dec 2026 01:06:55 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-12T01:06:55.5019922Z","message":{"role":"assistant","content":"","tool_calls":[{"id":"call_95jldugi","function":{"index":0,"name":"getOrderStatus","arguments":{"orderId":"ORD-1003"}}}]},"done":true,"done_reason":"stop","total_duration":13913814300,"load_duration":4177789100,"prompt_eval_count":234,"prompt_eval_cached_count":0,"prompt_eval_duration":7170107000,"eval_count":21,"eval_duration":2559089000}
+
+TOOL CALLED -> getOrderStatus(ORD-1003)
+Hibernate: select oe1_0.id,oe1_0.currentLocation,oe1_0.customerName,oe1_0.expectedDelivery,oe1_0.order_id,oe1_0.paymentStatus,oe1_0.productName,oe1_0.status,oe1_0.totalAmount from orders oe1_0 where oe1_0.order_id=?
+2026-12-12T02:06:55.924+01:00  INFO 34352 --- [langchain4j-demo] [nio-9292-exec-2] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "You are an ecommerce customer support assistant.\nUse the available tools to get the real order information.\nDo not invent order status. Keep your response concise and helpful.\n"
+  }, {
+    "role" : "user",
+    "content" : "Where is order ORD-1003?"
+  }, {
+    "role" : "assistant",
+    "tool_calls" : [ {
+      "id" : "call_95jldugi",
+      "function" : {
+        "name" : "getOrderStatus",
+        "arguments" : {
+          "orderId" : "ORD-1003"
+        }
+      }
+    } ]
+  }, {
+    "role" : "tool",
+    "content" : "{\"id\":7,\"orderId\":\"ORD-1003\",\"customerName\":\"Amit Kumar\",\"productName\":\"Samsung Galaxy S26\",\"status\":\"PROCESSING\",\"currentLocation\":\"Mumbai Warehouse\",\"expectedDelivery\":\"2026-10-07\",\"totalAmount\":82999.00,\"paymentStatus\":\"PAID\"}"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ {
+    "type" : "function",
+    "function" : {
+      "name" : "getOrderStatus",
+      "description" : "Get the current status and delivery information for an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  }, {
+    "type" : "function",
+    "function" : {
+      "name" : "cancelOrder",
+      "description" : "Cancel an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  } ]
+}
+
+2026-12-12T02:07:03.820+01:00  INFO 34352 --- [langchain4j-demo] [nio-9292-exec-2] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 446], [content-type: application/json; charset=utf-8], [date: Sat, 12 Dec 2026 01:07:03 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-12T01:07:03.8186773Z","message":{"role":"assistant","content":"Order ORD-1003 is currently in the PROCESSING stage at the Mumbai Warehouse. It is expected to be delivered on 2026-10-07."},"done":true,"done_reason":"stop","total_duration":7892424200,"load_duration":9249400,"prompt_eval_count":189,"prompt_eval_cached_count":84,"prompt_eval_duration":3655984000,"eval_count":33,"eval_duration":4209131000}
+
+
+--------------------------------------------------------------------------------------------
+2. Second turn (follow-up without repeating the order ID):
+http://localhost:9292/api/ai-support/order/memory?sessionId=user-1&message=Please cancel it.
+Order ORD-1003 has been successfully cancelled.
+
+---------------- CONSOLE LOG ---------------------------------------------------------------
+
+2026-12-12T02:09:35.525+01:00  INFO 34352 --- [langchain4j-demo] [nio-9292-exec-4] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "You are an ecommerce customer support assistant.\nUse the available tools to get the real order information.\nDo not invent order status. Keep your response concise and helpful.\n"
+  }, {
+    "role" : "user",
+    "content" : "Where is order ORD-1003?"
+  }, {
+    "role" : "assistant",
+    "tool_calls" : [ {
+      "id" : "call_95jldugi",
+      "function" : {
+        "name" : "getOrderStatus",
+        "arguments" : {
+          "orderId" : "ORD-1003"
+        }
+      }
+    } ]
+  }, {
+    "role" : "tool",
+    "content" : "{\"id\":7,\"orderId\":\"ORD-1003\",\"customerName\":\"Amit Kumar\",\"productName\":\"Samsung Galaxy S26\",\"status\":\"PROCESSING\",\"currentLocation\":\"Mumbai Warehouse\",\"expectedDelivery\":\"2026-10-07\",\"totalAmount\":82999.00,\"paymentStatus\":\"PAID\"}"
+  }, {
+    "role" : "assistant",
+    "content" : "Order ORD-1003 is currently in the PROCESSING stage at the Mumbai Warehouse. It is expected to be delivered on 2026-10-07.",
+    "tool_calls" : [ ]
+  }, {
+    "role" : "user",
+    "content" : "Please cancel it."
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ {
+    "type" : "function",
+    "function" : {
+      "name" : "getOrderStatus",
+      "description" : "Get the current status and delivery information for an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  }, {
+    "type" : "function",
+    "function" : {
+      "name" : "cancelOrder",
+      "description" : "Cancel an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  } ]
+}
+
+2026-12-12T02:09:42.900+01:00  INFO 34352 --- [langchain4j-demo] [nio-9292-exec-4] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 442], [content-type: application/json; charset=utf-8], [date: Sat, 12 Dec 2026 01:09:42 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-12T01:09:42.897399Z","message":{"role":"assistant","content":"","tool_calls":[{"id":"call_e7vmhg7i","function":{"index":0,"name":"cancelOrder","arguments":{"orderId":"ORD-1003"}}}]},"done":true,"done_reason":"stop","total_duration":7367098700,"load_duration":18166600,"prompt_eval_count":372,"prompt_eval_cached_count":221,"prompt_eval_duration":4843305000,"eval_count":20,"eval_duration":2498878000}
+
+TOOL CALLED -> cancelOrder(ORD-1003)
+Hibernate: select oe1_0.id,oe1_0.currentLocation,oe1_0.customerName,oe1_0.expectedDelivery,oe1_0.order_id,oe1_0.paymentStatus,oe1_0.productName,oe1_0.status,oe1_0.totalAmount from orders oe1_0 where oe1_0.order_id=?
+Hibernate: update orders set currentLocation=?,customerName=?,expectedDelivery=?,order_id=?,paymentStatus=?,productName=?,status=?,totalAmount=? where id=?
+2026-12-12T02:09:42.972+01:00  INFO 34352 --- [langchain4j-demo] [nio-9292-exec-4] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "You are an ecommerce customer support assistant.\nUse the available tools to get the real order information.\nDo not invent order status. Keep your response concise and helpful.\n"
+  }, {
+    "role" : "user",
+    "content" : "Where is order ORD-1003?"
+  }, {
+    "role" : "assistant",
+    "tool_calls" : [ {
+      "id" : "call_95jldugi",
+      "function" : {
+        "name" : "getOrderStatus",
+        "arguments" : {
+          "orderId" : "ORD-1003"
+        }
+      }
+    } ]
+  }, {
+    "role" : "tool",
+    "content" : "{\"id\":7,\"orderId\":\"ORD-1003\",\"customerName\":\"Amit Kumar\",\"productName\":\"Samsung Galaxy S26\",\"status\":\"PROCESSING\",\"currentLocation\":\"Mumbai Warehouse\",\"expectedDelivery\":\"2026-10-07\",\"totalAmount\":82999.00,\"paymentStatus\":\"PAID\"}"
+  }, {
+    "role" : "assistant",
+    "content" : "Order ORD-1003 is currently in the PROCESSING stage at the Mumbai Warehouse. It is expected to be delivered on 2026-10-07.",
+    "tool_calls" : [ ]
+  }, {
+    "role" : "user",
+    "content" : "Please cancel it."
+  }, {
+    "role" : "assistant",
+    "tool_calls" : [ {
+      "id" : "call_e7vmhg7i",
+      "function" : {
+        "name" : "cancelOrder",
+        "arguments" : {
+          "orderId" : "ORD-1003"
+        }
+      }
+    } ]
+  }, {
+    "role" : "tool",
+    "content" : "{\"id\":7,\"orderId\":\"ORD-1003\",\"customerName\":\"Amit Kumar\",\"productName\":\"Samsung Galaxy S26\",\"status\":\"CANCELLED\",\"currentLocation\":\"Mumbai Warehouse\",\"expectedDelivery\":null,\"totalAmount\":82999.00,\"paymentStatus\":\"PAID\"}"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ {
+    "type" : "function",
+    "function" : {
+      "name" : "getOrderStatus",
+      "description" : "Get the current status and delivery information for an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  }, {
+    "type" : "function",
+    "function" : {
+      "name" : "cancelOrder",
+      "description" : "Cancel an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  } ]
+}
+
+2026-12-12T02:09:47.635+01:00  INFO 34352 --- [langchain4j-demo] [nio-9292-exec-4] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 373], [content-type: application/json; charset=utf-8], [date: Sat, 12 Dec 2026 01:09:47 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-12T01:09:47.6329725Z","message":{"role":"assistant","content":"Order ORD-1003 has been successfully cancelled."},"done":true,"done_reason":"stop","total_duration":4657979400,"load_duration":10570800,"prompt_eval_count":321,"prompt_eval_cached_count":226,"prompt_eval_duration":3303521000,"eval_count":11,"eval_duration":1337594000}
+

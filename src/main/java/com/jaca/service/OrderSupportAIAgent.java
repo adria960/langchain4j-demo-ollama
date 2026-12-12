@@ -1,6 +1,7 @@
 package com.jaca.service;
 
 import com.jaca.dto.OrderSupportResponse;
+import dev.langchain4j.service.MemoryId;
 import dev.langchain4j.service.SystemMessage;
 import dev.langchain4j.service.UserMessage;
 import dev.langchain4j.service.V;
@@ -11,7 +12,8 @@ import static dev.langchain4j.service.spring.AiServiceWiringMode.EXPLICIT;
 @AiService(
         wiringMode = EXPLICIT,
         chatModel = "ollamaChatModel",
-        tools = "orderTools"
+        tools = "orderTools",
+        chatMemoryProvider = "chatMemoryProvider"
 )
 public interface OrderSupportAIAgent {
 
@@ -26,6 +28,7 @@ public interface OrderSupportAIAgent {
             """)
     String chat(String message);
 
+    // Pattern 1 & 2
     @SystemMessage("""
             You are an ecommerce customer support assistant.
             Use the available tools to get the real order information.
@@ -39,6 +42,7 @@ public interface OrderSupportAIAgent {
             @V("question") String question
     );
 
+    // Pattern 3
     @SystemMessage("""
             You are an ecommerce customer support assistant.
             Use the available tools to get the real order information.
@@ -46,6 +50,13 @@ public interface OrderSupportAIAgent {
             """)
     OrderSupportResponse evaluateOrder(String message);
 
+    // ChatMemory
+    @SystemMessage("""
+            You are an ecommerce customer support assistant.
+            Use the available tools to get the real order information.
+            Do not invent order status. Keep your response concise and helpful.
+            """)
+    String chatWithMemory(@MemoryId String sessionId, @UserMessage String message);
 
 
 }
