@@ -43,4 +43,12 @@ public class AiSupportController {
         return orderSupportAIAgent.chat(message);
     }
 
+    @GetMapping("/order/inquiry")
+    public String orderInquiry(
+            @RequestParam String customerName,
+            @RequestParam String orderId,
+            @RequestParam String question) {
+        return orderSupportAIAgent.handleOrderInquiry(customerName, orderId, question);
+    }
+
 }

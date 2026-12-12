@@ -1,3 +1,4 @@
+1.
 http://localhost:9292/api/ai-support?message=What is the status of ORD-1001?
 I have this response:
 I don't have information on the status of ORD-1001.
@@ -30,6 +31,7 @@ This would help me give you a more accurate answer.
 
 
 -------------------------------------------------------------------------------------------------------------
+2.
 http://localhost:9292/api/ai-support/order?message=What is the status of ORD-1001?
 The status of ORD-1001 is SHIPPED.
 It is currently located at the Bengaluru Distribution Center and is expected to be delivered on 2026-10-05.

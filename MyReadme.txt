@@ -59,3 +59,10 @@ http://localhost:9292/api/ai-support/order?message=Cancel order ORD-c
 6 Test for order status=ON_HOD
 http://localhost:9292/api/ai-support/order?message=Cancel order ORD-104
 
+-----------------------------------
+
+Pattern 1 - Implicit tool
+
+Pattern 2 - @UserMessage with prompt variable
+http://localhost:9292/api/ai-support/order/inquiry?customerName=Rahul&orderId=ORD-1001&question=When%20will%20it%20arrive?
+

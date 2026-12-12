@@ -1,6 +1,8 @@
 package com.jaca.service;
 
 import dev.langchain4j.service.SystemMessage;
+import dev.langchain4j.service.UserMessage;
+import dev.langchain4j.service.V;
 import dev.langchain4j.service.spring.AiService;
 
 import static dev.langchain4j.service.spring.AiServiceWiringMode.EXPLICIT;
@@ -22,4 +24,32 @@ public interface OrderSupportAIAgent {
             Keep your response concise and helpful.
             """)
     String chat(String message);
+
+    @SystemMessage("""
+            You are an ecommerce customer support assistant.
+            Use the available tools to get the real order information.
+            Address the customer politely by name.
+            Do not invent order status. Keep your response concise.
+            """)
+    @UserMessage("Customer {{customerName}} is asking about order {{orderId}}: {{question}}")
+    String handleOrderInquiry(
+            @V("customerName") String customerName,
+            @V("orderId") String orderId,
+            @V("question") String question
+    );
 }
+
+
+/*
+    Yes, placing both @SystemMessage and @UserMessage directly above handleOrderInquiry scopes them strictly to that method.
+    In LangChain4j, those two annotations map directly to the two distinct message roles in the LLM chat protocol:
+        • @SystemMessage (role: "system"):
+                Sets the agent's behavior, rules, and instructions
+                (e.g., "Use tools, address the customer politely by name").
+        • @UserMessage (role: "user"):
+                Formats the actual incoming request payload by injecting your Java arguments into the {{...}} placeholders.
+
+    (Tip: If multiple methods on OrderSupportAIAgent share the exact same rules, you can move @SystemMessage above the interface declaration instead, and each method will inherit it automatically while keeping its own @UserMessage template).
+    Try running handleOrderInquiry and let me know how it behaves, or whenever you're ready to move on to Pattern 3 (Structured Outputs with a Java record).
+
+ */

@@ -1,0 +1,134 @@
+http://localhost:9292/api/ai-support/order/inquiry?customerName=Rahul&orderId=ORD-1001&question=When%20will%20it%20arrive?
+Hi Jaca,
+I've checked the status of your order ORD-1001.
+It has been shipped from the Bengaluru Distribution Center and is expected to arrive on October 5, 2026.
+
+--------
+2026-12-12T01:03:09.539+01:00  INFO 23664 --- [langchain4j-demo] [nio-9292-exec-3] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "You are an ecommerce customer support assistant.\nUse the available tools to get the real order information.\nAddress the customer politely by name.\nDo not invent order status. Keep your response concise.\n"
+  }, {
+    "role" : "user",
+    "content" : "Customer Jaca is asking about order ORD-1001: When will it arrive?"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ {
+    "type" : "function",
+    "function" : {
+      "name" : "getOrderStatus",
+      "description" : "Get the current status and delivery information for an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  }, {
+    "type" : "function",
+    "function" : {
+      "name" : "cancelOrder",
+      "description" : "Cancel an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  } ]
+}
+
+2026-12-12T01:03:30.768+01:00  INFO 23664 --- [langchain4j-demo] [nio-9292-exec-3] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 448], [content-type: application/json; charset=utf-8], [date: Sat, 12 Dec 2026 00:03:30 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-12T00:03:30.7335957Z","message":{"role":"assistant","content":"","tool_calls":[{"id":"call_ulu6d178","function":{"index":0,"name":"getOrderStatus","arguments":{"orderId":"ORD-1001"}}}]},"done":true,"done_reason":"stop","total_duration":21088509500,"load_duration":10026962000,"prompt_eval_count":248,"prompt_eval_cached_count":0,"prompt_eval_duration":8206343000,"eval_count":21,"eval_duration":2830997000}
+
+TOOL CALLED -> getOrderStatus(ORD-1001)
+Hibernate: select oe1_0.id,oe1_0.currentLocation,oe1_0.customerName,oe1_0.expectedDelivery,oe1_0.order_id,oe1_0.paymentStatus,oe1_0.productName,oe1_0.status,oe1_0.totalAmount from orders oe1_0 where oe1_0.order_id=?
+2026-12-12T01:03:31.274+01:00  INFO 23664 --- [langchain4j-demo] [nio-9292-exec-3] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "You are an ecommerce customer support assistant.\nUse the available tools to get the real order information.\nAddress the customer politely by name.\nDo not invent order status. Keep your response concise.\n"
+  }, {
+    "role" : "user",
+    "content" : "Customer Jaca is asking about order ORD-1001: When will it arrive?"
+  }, {
+    "role" : "assistant",
+    "tool_calls" : [ {
+      "id" : "call_ulu6d178",
+      "function" : {
+        "name" : "getOrderStatus",
+        "arguments" : {
+          "orderId" : "ORD-1001"
+        }
+      }
+    } ]
+  }, {
+    "role" : "tool",
+    "content" : "{\"id\":5,\"orderId\":\"ORD-1001\",\"customerName\":\"Rahul Sharma\",\"productName\":\"MacBook Pro 14\",\"status\":\"SHIPPED\",\"currentLocation\":\"Bengaluru Distribution Center\",\"expectedDelivery\":\"2026-10-05\",\"totalAmount\":189999.00,\"paymentStatus\":\"PAID\"}"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ {
+    "type" : "function",
+    "function" : {
+      "name" : "getOrderStatus",
+      "description" : "Get the current status and delivery information for an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  }, {
+    "type" : "function",
+    "function" : {
+      "name" : "cancelOrder",
+      "description" : "Cancel an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  } ]
+}
+
+2026-12-12T01:03:41.414+01:00  INFO 23664 --- [langchain4j-demo] [nio-9292-exec-3] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 491], [content-type: application/json; charset=utf-8], [date: Sat, 12 Dec 2026 00:03:41 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-12T00:03:41.4132356Z","message":{"role":"assistant","content":"Hi Jaca, \n\nI've checked the status of your order ORD-1001. It has been shipped from the Bengaluru Distribution Center and is expected to arrive on October 5, 2026."},"done":true,"done_reason":"stop","total_duration":10137441800,"load_duration":11557100,"prompt_eval_count":209,"prompt_eval_cached_count":89,"prompt_eval_duration":4387861000,"eval_count":43,"eval_duration":5718447000}
+
