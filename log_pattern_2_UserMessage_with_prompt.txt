@@ -3,7 +3,12 @@ Hi Jaca,
 I've checked the status of your order ORD-1001.
 It has been shipped from the Bengaluru Distribution Center and is expected to arrive on October 5, 2026.
 
---------
+
+The input - prompt for Ai Service:
+ @UserMessage("Customer {{customerName}} is asking about order {{orderId}}: {{question}}")
+
+ Below is example with controller prompt creation/.
+-------- CONSOE LOG ----------------------------
 2026-12-12T01:03:09.539+01:00  INFO 23664 --- [langchain4j-demo] [nio-9292-exec-3] d.l.http.client.log.LoggingHttpClient    : HTTP request:
 - method: POST
 - url: http://localhost:11434/api/chat
@@ -130,5 +135,16 @@ Hibernate: select oe1_0.id,oe1_0.currentLocation,oe1_0.customerName,oe1_0.expect
 2026-12-12T01:03:41.414+01:00  INFO 23664 --- [langchain4j-demo] [nio-9292-exec-3] d.l.http.client.log.LoggingHttpClient    : HTTP response:
 - status code: 200
 - headers: [content-length: 491], [content-type: application/json; charset=utf-8], [date: Sat, 12 Dec 2026 00:03:41 GMT]
-- body: {"model":"llama3.1","created_at":"2026-12-12T00:03:41.4132356Z","message":{"role":"assistant","content":"Hi Jaca, \n\nI've checked the status of your order ORD-1001. It has been shipped from the Bengaluru Distribution Center and is expected to arrive on October 5, 2026."},"done":true,"done_reason":"stop","total_duration":10137441800,"load_duration":11557100,"prompt_eval_count":209,"prompt_eval_cached_count":89,"prompt_eval_duration":4387861000,"eval_count":43,"eval_duration":5718447000}
+- body: {"model":"llama3.1","created_at":"2026-12-12T00:03:41.4132356Z",
+         "message":{"role":"assistant","content":"Hi Jaca, \n\nI've checked the status of your order ORD-1001. It has been shipped from the Bengaluru Distribution Center and is expected to arrive on October 5, 2026."},"done":true,"done_reason":"stop","total_duration":10137441800,"load_duration":11557100,"prompt_eval_count":209,"prompt_eval_cached_count":89,"prompt_eval_duration":4387861000,"eval_count":43,"eval_duration":5718447000}
 
+==========================================================================================================
+Prompt can be created - constructed in controller
+http://localhost:9292/api/ai-support/order/inquiry/prompt?customerName=Jaca&orderId=ORD-1001&question=When will it arrive?
+Order ORD-1001 has been shipped and is expected to arrive on 2026-10-05.
+
+
+The prompt passed to AIService (agent) is from controller:
+String prompt = "Customer " + customerName
+                + " is asking about order " + orderId
+                + ": " + question;

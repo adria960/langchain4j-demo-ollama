@@ -9,6 +9,7 @@ import dev.langchain4j.service.spring.AiService;
 
 import static dev.langchain4j.service.spring.AiServiceWiringMode.EXPLICIT;
 
+// To isolate tools per agent in production, switch to explicit wiring.
 @AiService(
         wiringMode = EXPLICIT,
         chatModel = "ollamaChatModel",
@@ -28,7 +29,8 @@ public interface OrderSupportAIAgent {
             """)
     String chat(String message);
 
-    // Pattern 1 & 2
+    // Pattern 1 - Explicit Tool Wiring &
+    // Pattern 2 - @UserMessage with prompt variable
     @SystemMessage("""
             You are an ecommerce customer support assistant.
             Use the available tools to get the real order information.
@@ -42,7 +44,7 @@ public interface OrderSupportAIAgent {
             @V("question") String question
     );
 
-    // Pattern 3
+    // Pattern 3 - Structured Outputs with a Java record
     @SystemMessage("""
             You are an ecommerce customer support assistant.
             Use the available tools to get the real order information.
@@ -50,7 +52,7 @@ public interface OrderSupportAIAgent {
             """)
     OrderSupportResponse evaluateOrder(String message);
 
-    // ChatMemory
+    // Pattern 4 - ChatMemory
     @SystemMessage("""
             You are an ecommerce customer support assistant.
             Use the available tools to get the real order information.
@@ -58,11 +60,14 @@ public interface OrderSupportAIAgent {
             """)
     String chatWithMemory(@MemoryId String sessionId, @UserMessage String message);
 
+    // Pattern 2 - Prompt constructed in controller as input for
+    @SystemMessage("You are an ecommerce customer support assistant.")
+    String handleOrderInquiryPrompt(@UserMessage String prompt);
 
 }
 
 
-/*
+/* Pattern 2
     Yes, placing both @SystemMessage and @UserMessage directly above handleOrderInquiry scopes them strictly to that method.
     In LangChain4j, those two annotations map directly to the two distinct message roles in the LLM chat protocol:
         • @SystemMessage (role: "system"):

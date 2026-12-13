@@ -53,15 +53,14 @@ public class AiSupportController {
         return orderSupportAIAgent.handleOrderInquiry(customerName, orderId, question);
     }
 
-    // Pattern 3 - Spring Boot's Jackson serializer will automatically return the Java record as a clean JSON object
-    // over REST:
+    // Pattern 3 - Spring Boot's Jackson serializer will automatically return the Java record as a clean JSON object over REST:
     @GetMapping("/order/structured")
     public OrderSupportResponse structuredOrderSupport(@RequestParam String message) {
         return orderSupportAIAgent.evaluateOrder(message);
     }
     // Instead of plain text, your browser will receive structured JSON ready for a frontend or downstream microservice.
 
-    // ChatMemory
+    // Pattern 4: ChatMemory
     @GetMapping("/order/memory")
     public String orderSupportWithMemory(
             @RequestParam String sessionId,
@@ -69,4 +68,17 @@ public class AiSupportController {
         return orderSupportAIAgent.chatWithMemory(sessionId, message);
     }
 
+    // Controller constructs the prompt as a regular Java String and pass it to the AI Service.
+    @GetMapping("/order/inquiry/prompt")
+    public String orderInquiryPrompt(
+            @RequestParam String customerName,
+            @RequestParam String orderId,
+            @RequestParam String question) {
+
+        String prompt = "Customer " + customerName
+                + " is asking about order " + orderId
+                + ": " + question;
+
+        return orderSupportAIAgent.handleOrderInquiryPrompt(prompt);
+    }
 }
