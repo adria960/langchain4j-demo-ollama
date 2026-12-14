@@ -3,6 +3,7 @@ package com.jaca.controller;
 import com.jaca.dto.OrderSupportResponse;
 import com.jaca.model.OrderEntity;
 import com.jaca.service.JavaTechAIAgent;
+import com.jaca.service.MySqlChatMemoryStore;
 import com.jaca.service.OrderService;
 import com.jaca.service.OrderSupportAIAgent;
 import org.springframework.web.bind.annotation.*;
@@ -12,17 +13,19 @@ import org.springframework.web.bind.annotation.*;
 public class AiSupportController {
 
     private JavaTechAIAgent agent;
-
     private OrderSupportAIAgent orderSupportAIAgent;
-
     private OrderService orderService;
+    private final MySqlChatMemoryStore chatMemoryStore;
 
     public AiSupportController(
             JavaTechAIAgent agent,
-            OrderSupportAIAgent orderSupportAIAgent, OrderService orderService) {
+            OrderSupportAIAgent orderSupportAIAgent,
+            OrderService orderService,
+            MySqlChatMemoryStore chatMemoryStore) {
         this.agent = agent;
         this.orderSupportAIAgent = orderSupportAIAgent;
         this.orderService = orderService;
+        this.chatMemoryStore = chatMemoryStore;
     }
 
     @GetMapping
@@ -81,4 +84,27 @@ public class AiSupportController {
 
         return orderSupportAIAgent.handleOrderInquiryPrompt(prompt);
     }
+
+    // Only checks LangChain4j's in-memory JVM cache
+//    @DeleteMapping("/order/memory/{sessionId}")
+//    public String clearOrderMemory(@PathVariable String sessionId) {
+//        boolean evicted = orderSupportAIAgent.evictChatMemory(sessionId);
+//        System.out.println("Evicted " + evicted);
+//
+//        return evicted
+//                ? "Cleared memory for session: " + sessionId
+//                : "No active memory found for session: " + sessionId;
+//    }
+
+    //
+    @DeleteMapping("/order/memory/{sessionId}")
+    public String clearOrderMemory(@PathVariable String sessionId) {
+        boolean evictedFromRam = orderSupportAIAgent.evictChatMemory(sessionId);
+        chatMemoryStore.deleteMessages(sessionId);
+        return evictedFromRam
+                ? "Cleared RAM and DB memory for session: " + sessionId
+                : "Cleared DB memory for session: " + sessionId;
+    }
+
+
 }

@@ -1,0 +1,41 @@
+1. POSTMAN
+DELETE http://localhost:9292/api/ai-support/order/memory/persist-1
+RESPONSE
+Cleared DB memory for session: persist-1
+
+DB
+Deleted row with persist-1
+
+
+---------------- CONSOLE LOG ---------------------------
+2026-12-14T13:10:12.188+01:00  INFO 18596 --- [langchain4j-demo] [nio-9292-exec-8] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+Hibernate: select cme1_0.memory_id,cme1_0.messages_json from chat_memory cme1_0 where cme1_0.memory_id=?
+Hibernate: delete from chat_memory where memory_id=?
+-----------------------------------------------------------
+
+------------ DESCRIPTION
+First, impl without db delete - just from in-memory cache. TThere was noo persist-1 there, only in table.
+
+That happens because evictChatMemory(sessionId) only checks LangChain4j's in-memory JVM cache—if you restarted
+Spring Boot before sending the DELETE request, persist-1 wasn't loaded into RAM yet,
+so evictChatMemory returned false without calling MySqlChatMemoryStore.deleteMessages().
+To make your DELETE endpoint work both when the session is active in RAM and when it only exists in MySQL after a restart,
+inject MySqlChatMemoryStore into AiSupportController and call deleteMessages(sessionId) as a fallback
+(or directly after eviction).
+
+
+Why Both Calls Are Needed - in Contrller
+• orderSupportAIAgent.evictChatMemory(sessionId):
+    Clears the active MessageWindowChatMemory object from JVM RAM (and calls deleteMessages
+    only if it was already cached in RAM).
+
+• chatMemoryStore.deleteMessages(sessionId):
+    Guarantees the row in MySQL's chat_memory table is deleted even if the server restarted and
+    the session was never touched in the current JVM lifecycle.
+(Note:
+Because JpaRepository.deleteById throws an EmptyResultDataAccessException if the ID doesn't exist in some
+Spring Data configurations, or no-ops in newer ones, you can make deleteMessages in MySqlChatMemoryStore
+ completely safe by checking if (repo.existsById(key)) repo.deleteById(key);.)
+
+Update clearOrderMemory with chatMemoryStore.deleteMessages(sessionId) and let me know
+if Postman now deletes persist-1 from MySQL even right after a server restart.
