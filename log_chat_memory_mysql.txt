@@ -1,0 +1,161 @@
+
+How to Test Persistence Across Restarts
+
+1. First turn:
+Call
+    /api/ai-support/order/memory?sessionId=persist-1&message=Where%20is%20order%20ORD-1004?
+
+    and confirm a row with memory_id = 'persist-1' appears in MySQL's chat_memory table.
+
+2. Restart Spring Boot:
+    `Stop the app completely and start it again so JVM memory is wiped.
+
+3. Follow-up turn:
+    Call /api/ai-support/order/memory?sessionId=persist-1&message=Which%20order%20did%20we%20just%20check?
+
+    and verify the agent recalls ORD-1004 straight from MySQL.
+    Try restarting the server after saving a session and let me know whether the row loads cleanly
+    or if you want to add a clear-session endpoint calling deleteMessages.
+
+    ------------ TESTING
+1.
+    http://localhost:9292/api/ai-support/order/memory?sessionId=persist-1&message=Where%20is%20order%20ORD-1005?
+    Order ORD-1005 is currently at the Delhi Distribution Center and is expected to be delivered on 2026-10-08.
+    db
+    memory_id: persist-1
+    message_json:
+    [
+        {
+            "text": "You are an ecommerce customer support assistant.\nUse the available tools to get the real order information.\nDo not invent order status. Keep your response concise and helpful.\n",
+            "type": "SYSTEM"
+        },
+        {
+            "contents": [
+                {
+                    "text": "Where is order ORD-1005?",
+                    "type": "TEXT"
+                }
+            ],
+            "type": "USER"
+        },
+        {
+            "toolExecutionRequests": [
+                {
+                    "id": "call_dv779lbc",
+                    "name": "getOrderStatus",
+                    "arguments": "{\"orderId\":\"ORD-1005\"}"
+                }
+            ],
+            "attributes": {},
+            "type": "AI"
+        },
+        {
+            "id": "call_dv779lbc",
+            "toolName": "getOrderStatus",
+            "contents": [
+                {
+                    "text": "{\"id\":9,\"orderId\":\"ORD-1005\",\"customerName\":\"Vikas Singh\",\"productName\":\"Dell XPS 14\",\"status\":\"DELAYED\",\"currentLocation\":\"Delhi Distribution Center\",\"expectedDelivery\":\"2026-10-08\",\"totalAmount\":149999.00,\"paymentStatus\":\"PAID\"}",
+                    "type": "TEXT"
+                }
+            ],
+            "isError": false,
+            "attributes": {},
+            "type": "TOOL_EXECUTION_RESULT"
+        }
+    ]
+
+    2. Restart app
+    3.
+    http://localhost:9292/api/ai-support/order/memory?sessionId=persist-1&message=Which%20order%20did%20we%20just%20check?
+    We just checked order ORD-1005.
+
+    CONSOLE LOG: history size: 9
+                 Hibernate: update chat_memory set messages_json=? where memory_id=?
+
+    DB
+    memory_id:
+    message_json:
+    [
+        {
+            "text": "You are an ecommerce customer support assistant.\nUse the available tools to get the real order information.\nDo not invent order status. Keep your response concise and helpful.\n",
+            "type": "SYSTEM"
+        },
+        {
+            "contents": [
+                {
+                    "text": "Where is order ORD-1005?",
+                    "type": "TEXT"
+                }
+            ],
+            "type": "USER"
+        },
+        {
+            "toolExecutionRequests": [
+                {
+                    "id": "call_dv779lbc",
+                    "name": "getOrderStatus",
+                    "arguments": "{\"orderId\":\"ORD-1005\"}"
+                }
+            ],
+            "attributes": {},
+            "type": "AI"
+        },
+        {
+            "id": "call_dv779lbc",
+            "toolName": "getOrderStatus",
+            "contents": [
+                {
+                    "text": "{\"id\":9,\"orderId\":\"ORD-1005\",\"customerName\":\"Vikas Singh\",\"productName\":\"Dell XPS 14\",\"status\":\"DELAYED\",\"currentLocation\":\"Delhi Distribution Center\",\"expectedDelivery\":\"2026-10-08\",\"totalAmount\":149999.00,\"paymentStatus\":\"PAID\"}",
+                    "type": "TEXT"
+                }
+            ],
+            "isError": false,
+            "attributes": {},
+            "type": "TOOL_EXECUTION_RESULT"
+        },
+        {
+            "text": "Order ORD-1005 is currently at the Delhi Distribution Center and is expected to be delivered on 2026-10-08.",
+            "toolExecutionRequests": [],
+            "attributes": {},
+            "type": "AI"
+        },
+        {
+            "contents": [
+                {
+                    "text": "Which order did we just check?",
+                    "type": "TEXT"
+                }
+            ],
+            "type": "USER"
+        },
+        {
+            "toolExecutionRequests": [
+                {
+                    "id": "call_xmtz0tzk",
+                    "name": "getOrderStatus",
+                    "arguments": "{\"orderId\":\"ORD-1005\"}"
+                }
+            ],
+            "attributes": {},
+            "type": "AI"
+        },
+        {
+            "id": "call_xmtz0tzk",
+            "toolName": "getOrderStatus",
+            "contents": [
+                {
+                    "text": "{\"id\":9,\"orderId\":\"ORD-1005\",\"customerName\":\"Vikas Singh\",\"productName\":\"Dell XPS 14\",\"status\":\"DELAYED\",\"currentLocation\":\"Delhi Distribution Center\",\"expectedDelivery\":\"2026-10-08\",\"totalAmount\":149999.00,\"paymentStatus\":\"PAID\"}",
+                    "type": "TEXT"
+                }
+            ],
+            "isError": false,
+            "attributes": {},
+            "type": "TOOL_EXECUTION_RESULT"
+        },
+        {
+            "text": "We just checked order ORD-1005.",
+            "toolExecutionRequests": [],
+            "attributes": {},
+            "type": "AI"
+        }
+    ]

@@ -1,0 +1,165 @@
+------------------ POSTMAN
+GET
+http://localhost:9292/api/ai-support/order/memory?sessionId=persist-1&message=Where%20is%20order%20ORD-1005?
+RESPONSE
+Order ORD-1005 is currently at the Delhi Distribution Center and is expected to be delivered on 2026-10-08.
+
+------------------- DATABASE
+# memory_id	messages_json
+persist1	[{"text":"You are an ecommerce customer support assistant.\nUse the available tools to get the real order information.\nDo not invent order status. Keep your response concise and helpful.\n","type":"SYSTEM"},{"contents":[{"text":"Where is order ORD-1005?","type":"TEXT"}],"type":"USER"},{"toolExecutionRequests":[{"id":"call_fy83fnuw","name":"getOrderStatus","arguments":"{\"orderId\":\"ORD-1005\"}"}],"attributes":{},"type":"AI"},{"id":"call_fy83fnuw","toolName":"getOrderStatus","contents":[{"text":"{\"id\":9,\"orderId\":\"ORD-1005\",\"customerName\":\"Vikas Singh\",\"productName\":\"Dell XPS 14\",\"status\":\"DELAYED\",\"currentLocation\":\"Delhi Distribution Center\",\"expectedDelivery\":\"2026-10-08\",\"totalAmount\":149999.00,\"paymentStatus\":\"PAID\"}","type":"TEXT"}],"isError":false,"attributes":{},"type":"TOOL_EXECUTION_RESULT"},{"text":"Order ORD-1005 is currently at the Delhi Distribution Center and is expected to be delivered on 2026-10-08.","toolExecutionRequests":[],"attributes":{},"type":"AI"}]
+In DB - message_json saved 5 items:
+    1. TYPE - SYSTEM added → updateMessages saves 1 item (LOG - history size: 1)
+    2. TYPE - USER added → updateMessages saves 2 items (LOG - history size: 2)
+    Looong
+    3. TYPE - AI (toolExecutionRequests) added → updateMessages saves 3 items (LOG - history size: 3)
+    4. TYPE - TEXT - TOOL_EXECUTION_RESULT added → updateMessages saves 4 items (this matches the snapshot you pasted) (LOG - history size: 4) after TOOL CALLED
+    5. TYPE - AI - Final AI text ("Order ORD-1005 is currently at the Delhi Distribution Center...") added → updateMessages saves 5 items (LOG - history size: 5)
+
+So, 1st time order is called - saved in db - 5 items (message_json)
+---------------------- CONSOLE LOG
+2026-12-13T15:31:32.590+01:00  INFO 14688 --- [langchain4j-demo] [nio-9292-exec-8] o.s.web.servlet.DispatcherServlet        : Completed initialization in 4 ms
+Hibernate: select cme1_0.memory_id,cme1_0.messages_json from chat_memory cme1_0 where cme1_0.memory_id=?
+history size: 1
+Hibernate: select cme1_0.memory_id,cme1_0.messages_json from chat_memory cme1_0 where cme1_0.memory_id=?
+Hibernate: insert into chat_memory (messages_json,memory_id) values (?,?)
+history size: 2
+Hibernate: update chat_memory set messages_json=? where memory_id=?
+2026-12-13T15:31:33.531+01:00  INFO 14688 --- [langchain4j-demo] [nio-9292-exec-8] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "You are an ecommerce customer support assistant.\nUse the available tools to get the real order information.\nDo not invent order status. Keep your response concise and helpful.\n"
+  }, {
+    "role" : "user",
+    "content" : "Where is order ORD-1005?"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ {
+    "type" : "function",
+    "function" : {
+      "name" : "cancelOrder",
+      "description" : "Cancel an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  }, {
+    "type" : "function",
+    "function" : {
+      "name" : "getOrderStatus",
+      "description" : "Get the current status and delivery information for an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  } ]
+}
+
+2026-12-13T15:32:00.466+01:00  INFO 14688 --- [langchain4j-demo] [nio-9292-exec-8] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 449], [content-type: application/json; charset=utf-8], [date: Sun, 13 Dec 2026 14:32:00 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-13T14:32:00.4253718Z","message":{"role":"assistant","content":"","tool_calls":[{"id":"call_fy83fnuw","function":{"index":0,"name":"getOrderStatus","arguments":{"orderId":"ORD-1005"}}}]},"done":true,"done_reason":"stop","total_duration":26712155200,"load_duration":12861743800,"prompt_eval_count":234,"prompt_eval_cached_count":0,"prompt_eval_duration":10553112000,"eval_count":21,"eval_duration":3286800000}
+
+history size: 3
+Hibernate: update chat_memory set messages_json=? where memory_id=?
+TOOL CALLED -> getOrderStatus(ORD-1005)
+Hibernate: select oe1_0.id,oe1_0.currentLocation,oe1_0.customerName,oe1_0.expectedDelivery,oe1_0.order_id,oe1_0.paymentStatus,oe1_0.productName,oe1_0.status,oe1_0.totalAmount from orders oe1_0 where oe1_0.order_id=?
+history size: 4
+Hibernate: update chat_memory set messages_json=? where memory_id=?
+2026-12-13T15:32:01.054+01:00  INFO 14688 --- [langchain4j-demo] [nio-9292-exec-8] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "You are an ecommerce customer support assistant.\nUse the available tools to get the real order information.\nDo not invent order status. Keep your response concise and helpful.\n"
+  }, {
+    "role" : "user",
+    "content" : "Where is order ORD-1005?"
+  }, {
+    "role" : "assistant",
+    "tool_calls" : [ {
+      "id" : "call_fy83fnuw",
+      "function" : {
+        "name" : "getOrderStatus",
+        "arguments" : {
+          "orderId" : "ORD-1005"
+        }
+      }
+    } ]
+  }, {
+    "role" : "tool",
+    "content" : "{\"id\":9,\"orderId\":\"ORD-1005\",\"customerName\":\"Vikas Singh\",\"productName\":\"Dell XPS 14\",\"status\":\"DELAYED\",\"currentLocation\":\"Delhi Distribution Center\",\"expectedDelivery\":\"2026-10-08\",\"totalAmount\":149999.00,\"paymentStatus\":\"PAID\"}"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ {
+    "type" : "function",
+    "function" : {
+      "name" : "cancelOrder",
+      "description" : "Cancel an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  }, {
+    "type" : "function",
+    "function" : {
+      "name" : "getOrderStatus",
+      "description" : "Get the current status and delivery information for an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  } ]
+}
+
+----------------------------------------
+2026-12-13T15:32:10.343+01:00  INFO 14688 --- [langchain4j-demo] [nio-9292-exec-8] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 432], [content-type: application/json; charset=utf-8], [date: Sun, 13 Dec 2026 14:32:10 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-13T14:32:10.3409793Z","message":{"role":"assistant","content":"Order ORD-1005 is currently at the Delhi Distribution Center and is expected to be delivered on 2026-10-08."},"done":true,"done_reason":"stop","total_duration":9282698100,"load_duration":15761000,"prompt_eval_count":193,"prompt_eval_cached_count":84,"prompt_eval_duration":4881158000,"eval_count":28,"eval_duration":4357561000}
+
+history size: 5
+Hibernate: update chat_memory set messages_json=? where memory_id=?
+
+---------------------------------------------------------------------
+So, 1st time order is called - saved in db - 5 items (message_json)
+RESTART and use URI for TURN 2 - (not menttioning rder id - just asking AI about justt saved order)
