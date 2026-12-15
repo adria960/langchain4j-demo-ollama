@@ -28,6 +28,8 @@ langchain4j:
       temperature: 0.2
       log-requests: true
       log-responses: true
-
+    embedding-model:
+      base-url: http://localhost:11434
+      model-name: nomic-embed-text
 
 

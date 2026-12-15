@@ -1,0 +1,140 @@
+POSTMAN
+GET http://localhost:9292/api/ai-support/order?message=My order ORD-1006 was cancelled. How many business days will my refund take?
+RESPONSE
+Since your order ORD-1006 is cancelled, your refund will be processed automatically within 5 to 7 business days to your original payment method.
+
+-----------  CONSOLE LOG -------------------------
+2026-12-14T18:31:57.065+01:00  INFO 720 --- [langchain4j-demo] [nio-9292-exec-2] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "You are an ecommerce customer support assistant.\n\nWhen a customer asks about an order,\nuse the available tools to get the real order information.\n\nDo not invent order status.\nKeep your response concise and helpful.\n"
+  }, {
+    "role" : "user",
+    "content" : "My order ORD-1006 was cancelled. How many business days will my refund take?\n\nAnswer using the following information:\n4. Cancelled Orders: Refunds for CANCELLED orders are processed automatically to the original payment method within 5 to 7 business days.\n\n3. Delayed Orders: If an order is marked DELAYED for more than 3 days past its expected delivery date, the customer is eligible for a free expedited shipping upgrade or a full instant refund."
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ {
+    "type" : "function",
+    "function" : {
+      "name" : "cancelOrder",
+      "description" : "Cancel an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  }, {
+    "type" : "function",
+    "function" : {
+      "name" : "getOrderStatus",
+      "description" : "Get the current status and delivery information for an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  } ]
+}
+
+2026-12-14T18:32:19.188+01:00  INFO 720 --- [langchain4j-demo] [nio-9292-exec-2] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 448], [content-type: application/json; charset=utf-8], [date: Mon, 14 Dec 2026 17:32:19 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-14T17:32:19.1838135Z","message":{"role":"assistant","content":"","tool_calls":[{"id":"call_j8wb4yq6","function":{"index":0,"name":"getOrderStatus","arguments":{"orderId":"ORD-1006"}}}]},"done":true,"done_reason":"stop","total_duration":22112963500,"load_duration":8494984200,"prompt_eval_count":331,"prompt_eval_cached_count":0,"prompt_eval_duration":10890107000,"eval_count":21,"eval_duration":2713719000}
+
+history size: 3
+Hibernate: update chat_memory set messages_json=? where memory_id=?
+TOOL CALLED -> getOrderStatus(ORD-1006)
+Hibernate: select oe1_0.id,oe1_0.currentLocation,oe1_0.customerName,oe1_0.expectedDelivery,oe1_0.order_id,oe1_0.paymentStatus,oe1_0.productName,oe1_0.status,oe1_0.totalAmount from orders oe1_0 where oe1_0.order_id=?
+history size: 4
+Hibernate: update chat_memory set messages_json=? where memory_id=?
+2026-12-14T18:32:19.929+01:00  INFO 720 --- [langchain4j-demo] [nio-9292-exec-2] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "You are an ecommerce customer support assistant.\n\nWhen a customer asks about an order,\nuse the available tools to get the real order information.\n\nDo not invent order status.\nKeep your response concise and helpful.\n"
+  }, {
+    "role" : "user",
+    "content" : "My order ORD-1006 was cancelled. How many business days will my refund take?\n\nAnswer using the following information:\n4. Cancelled Orders: Refunds for CANCELLED orders are processed automatically to the original payment method within 5 to 7 business days.\n\n3. Delayed Orders: If an order is marked DELAYED for more than 3 days past its expected delivery date, the customer is eligible for a free expedited shipping upgrade or a full instant refund."
+  }, {
+    "role" : "assistant",
+    "tool_calls" : [ {
+      "id" : "call_j8wb4yq6",
+      "function" : {
+        "name" : "getOrderStatus",
+        "arguments" : {
+          "orderId" : "ORD-1006"
+        }
+      }
+    } ]
+  }, {
+    "role" : "tool",
+    "content" : "{\"id\":10,\"orderId\":\"ORD-1006\",\"customerName\":\"Anjali Mehta\",\"productName\":\"iPad Air\",\"status\":\"CANCELLED\",\"currentLocation\":\"Chennai Warehouse\",\"expectedDelivery\":null,\"totalAmount\":69900.00,\"paymentStatus\":\"REFUNDED\"}"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ {
+    "type" : "function",
+    "function" : {
+      "name" : "cancelOrder",
+      "description" : "Cancel an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  }, {
+    "type" : "function",
+    "function" : {
+      "name" : "getOrderStatus",
+      "description" : "Get the current status and delivery information for an order",
+      "parameters" : {
+        "type" : "object",
+        "properties" : {
+          "orderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ]
+      }
+    }
+  } ]
+}
+
+2026-12-14T18:32:31.059+01:00  INFO 720 --- [langchain4j-demo] [nio-9292-exec-2] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 470], [content-type: application/json; charset=utf-8], [date: Mon, 14 Dec 2026 17:32:31 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-14T17:32:31.0578406Z","message":{"role":"assistant","content":"Since your order ORD-1006 is cancelled, your refund will be processed automatically within 5 to 7 business days to your original payment method."},"done":true,"done_reason":"stop","total_duration":11124904000,"load_duration":11592000,"prompt_eval_count":282,"prompt_eval_cached_count":92,"prompt_eval_duration":7054119000,"eval_count":31,"eval_duration":4038075000}
+
+history size: 5
+Hibernate: update chat_memory set messages_json=? where memory_id=?

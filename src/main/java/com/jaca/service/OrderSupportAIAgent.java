@@ -15,7 +15,8 @@ import static dev.langchain4j.service.spring.AiServiceWiringMode.EXPLICIT;
         wiringMode = EXPLICIT,
         chatModel = "ollamaChatModel",
         tools = "orderTools",
-        chatMemoryProvider = "chatMemoryProvider"
+        chatMemoryProvider = "chatMemoryProvider",
+        contentRetriever = "contentRetriever"
 )
 public interface OrderSupportAIAgent extends ChatMemoryAccess {
 

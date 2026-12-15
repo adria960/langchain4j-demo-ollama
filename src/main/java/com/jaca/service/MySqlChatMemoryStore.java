@@ -44,6 +44,17 @@ public class MySqlChatMemoryStore implements ChatMemoryStore {
     @Override
     @Transactional
     public void deleteMessages(Object id) {
+        // See Note!
         repo.deleteById(String.valueOf(id));
     }
 }
+
+/*
+Note:
+    Because JpaRepository.deleteById throws an EmptyResultDataAccessException
+     if the ID doesn't exist in some Spring Data configurations,
+     or no-ops in newer ones, you can make deleteMessages in MySqlChatMemoryStore completely safe
+     by checking:
+        if (repo.existsById(key))
+            repo.deleteById(key);
+ */
