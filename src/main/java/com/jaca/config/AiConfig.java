@@ -3,6 +3,7 @@ package com.jaca.config;
 import com.jaca.service.MySqlChatMemoryStore;
 import dev.langchain4j.data.document.Document;
 import dev.langchain4j.data.document.loader.ClassPathDocumentLoader;
+import dev.langchain4j.data.document.parser.apache.pdfbox.ApachePdfBoxDocumentParser;
 import dev.langchain4j.data.document.splitter.DocumentSplitters;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
@@ -41,7 +42,14 @@ public class AiConfig {
             EmbeddingStore<TextSegment> embeddingStore,
             EmbeddingModel embeddingModel) {
         return args -> {
-            Document doc = ClassPathDocumentLoader.loadDocument("docs/return-policy.txt");
+            //   Document doc = ClassPathDocumentLoader.loadDocument("docs/return-policy.txt"); // load txt file
+            // Lad pdf file
+            Document doc = ClassPathDocumentLoader.loadDocument(
+                    "docs/return-policy.pdf",
+                    new ApachePdfBoxDocumentParser()
+            );
+            // Note that PDFBox ONLY READS selectable TEXT, so scanned image-only PDFs come back empty.
+
             EmbeddingStoreIngestor ingestor = EmbeddingStoreIngestor.builder()
                     .documentSplitter(DocumentSplitters.recursive(300, 30))
                     .embeddingModel(embeddingModel)
@@ -63,4 +71,5 @@ public class AiConfig {
                 .build();
     }
 }
+
 
