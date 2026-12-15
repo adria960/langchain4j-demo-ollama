@@ -1,0 +1,57 @@
+1. Order + RAG Query (routes to ORDER_SUPPORT):
+GET
+http://localhost:9292/api/ai-support/route?sessionId=route-1&message=Where is ORD-1001 and how many days do I have to return a laptop?
+RESPONSE
+{
+    "sessionId": "route-1",
+    "routedTo": "ORDER_SUPPORT",
+    "reply": "Based on the order status, ORD-1001 is currently at the Bengaluru Distribution Center and is expected to be delivered on October 5, 2026.\n\nSince the product is a Standard Electronics (laptop), you have 14 days from the delivery date to return it if it's unopened, or 7 days if it's opened with the original packaging."
+}
+
+
+Console logs TRIAGE ROUTED TO -> ORDER_SUPPORT, calls getOrderStatus("ORD-1001") in MySQL, retrieves the 14-day laptop rule via RAG, and persists the turn under route-1.
+---- CONSOLE LOG in separate log file
+
+
+
+
+2. Java Question (routes to GENERAL_TECH):
+GET
+http://localhost:9292/api/ai-support/route?sessionId=route-1&message=What is the difference between a Java record and a class?
+RESPONSE (after timeout set to 3 min)
+{
+    "reply": "In Java, a record is a new type of class introduced in Java 14 (released in 2020) as part of Project Amber.
+    It's a concise way to define a class that mainly holds data and provides a simple implementation of the `toString`, `equals`, and `hashCode` methods.
+    \n\nHere are the key differences between a Java record and a class:\n\n**
+    1. Conciseness**\n\nA record is a more concise way to define a class. You can define a record with a single line of code,
+    whereas a class typically requires multiple lines of code.\n\n**Example:**\n```java\npublic record Person(String name, int age) {}\n```\n**
+    2. Implied Fields**\n\nIn a record, the fields are implied by the constructor parameters. You don't need to declare them explicitly.\n\n**Example:**\n```java\npublic record Person(String name, int age) {\n    public String getName() { return name; }\n    public int getAge() { return age; }\n}\n```\nIn a class, you would need to declare the fields explicitly.\n\n**
+    3. Generated Methods**\n\nA record automatically generates the following methods:\n\t* `toString()`: returns a string representation of the record.\n\t* `equals(Object o)`: checks if the record is equal to the given object.\n\t* `hashCode()`: returns a hash code for the record.\n\t* `of()` (Java 16 and later): creates a new instance of the record.\n\n**Example:**\n```java\npublic record Person(String name, int age) {\n    public String toString() { return \"Person[name=\" + name + \", age=\" + age + \"]\"; }\n    public boolean equals(Object o) { return o instanceof Person p && p.name.equals(name) && p.age == age; }\n    public int hashCode() { return name.hashCode() ^ age; }\n}\n```\nIn a record, these methods are generated automatically.\n\n**
+    4. Inheritance**\n\nA record can extend another class, just like a regular class.\n\n**Example:**\n```java\npublic record Person(String name, int age) extends Human {}\n```\n**
+    5. Usage**\n\nA record is typically used to represent a simple data structure, such as a value object or a data transfer object (DTO). It's not intended for complex business logic or behavior.\n\nIn summary, a Java record is a concise way to define a class that mainly holds data and provides simple implementations of `toString`, `equals`, and `hashCode` methods. While a class can be used for more complex purposes, a record is ideal for simple data structures.",
+    "routedTo": "GENERAL_TECH",
+    "sessionId": "route-1"
+}
+AFTER ADDING SYSTEMMESSAGE _ TO LIMIT RESPNSE TO 4 SENTENCES:
+RESPONSE:
+{
+    "sessionId": "route-1",
+    "routedTo": "GENERAL_TECH",
+    "reply": "In Java, a record is a concise way to define a class that mainly holds data. Unlike a regular class, a record automatically generates a constructor, getters, and a toString method. Records are intended to be immutable and are typically used for simple data structures. They were introduced in Java 14 as a preview feature and became a standard feature in Java 16."
+}
+----------------
+Console logs:
+    TRIAGE ROUTED TO -> GENERAL_TECH,
+routes to JavaTechAIAgent (with zero DB tools or RAG overhead), and answers the Java question.
+
+
+2. USING SITCH IN RETURN:
+{
+    "routedTo": "GENERAL_TECH",
+    "reply": "In Java, a record is a concise way to represent immutable data. Unlike a class, a record has a simpler syntax and automatically generates implementations for equals, hashCode, and toString methods. Records are also immutable by default, meaning their state cannot be changed once they are created. This makes them suitable for representing simple data structures."
+}
+------------------------------------------------------------------------------------------
+Try testing /api/ai-support/route with both types of questions in Postman and let me know
+whether llama3.1 classifies both intents accurately,
+or if you want to explore LangChain4j's declarative Agentic module (@Agent / @SupervisorAgent) next.
+

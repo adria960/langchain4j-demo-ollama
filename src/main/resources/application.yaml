@@ -26,6 +26,7 @@ langchain4j:
       base-url: http://localhost:11434
       model-name: llama3.1
       temperature: 0.2
+      timeout: PT3M
       log-requests: true
       log-responses: true
     embedding-model:

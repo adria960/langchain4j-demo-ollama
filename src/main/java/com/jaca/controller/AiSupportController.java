@@ -2,11 +2,10 @@ package com.jaca.controller;
 
 import com.jaca.dto.OrderSupportResponse;
 import com.jaca.model.OrderEntity;
-import com.jaca.service.JavaTechAIAgent;
-import com.jaca.service.MySqlChatMemoryStore;
-import com.jaca.service.OrderService;
-import com.jaca.service.OrderSupportAIAgent;
+import com.jaca.service.*;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/ai-support")
@@ -16,16 +15,18 @@ public class AiSupportController {
     private OrderSupportAIAgent orderSupportAIAgent;
     private OrderService orderService;
     private final MySqlChatMemoryStore chatMemoryStore;
+    private final SupportRouterService supportRouterService;
 
     public AiSupportController(
             JavaTechAIAgent agent,
             OrderSupportAIAgent orderSupportAIAgent,
             OrderService orderService,
-            MySqlChatMemoryStore chatMemoryStore) {
+            MySqlChatMemoryStore chatMemoryStore, SupportRouterService supportRouterService) {
         this.agent = agent;
         this.orderSupportAIAgent = orderSupportAIAgent;
         this.orderService = orderService;
         this.chatMemoryStore = chatMemoryStore;
+        this.supportRouterService = supportRouterService;
     }
 
     @GetMapping
@@ -106,5 +107,11 @@ public class AiSupportController {
                 : "Cleared DB memory for session: " + sessionId;
     }
 
+    @GetMapping("/route")
+    public Map<String, String> routeSupport(
+            @RequestParam(defaultValue = "default-session") String sessionId,
+            @RequestParam String message) {
+        return supportRouterService.route(sessionId, message);
+    }
 
 }

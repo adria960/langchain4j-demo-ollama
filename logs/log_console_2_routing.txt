@@ -1,0 +1,106 @@
+2026-12-15T17:45:51.698+01:00  INFO 23344 --- [langchain4j-demo] [io-9292-exec-10] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "Classify the user's message into one of the following categories:\n- ORDER_SUPPORT: Questions about orders, delivery status, tracking, cancellations, refunds, or store return policies.\n- GENERAL_TECH: Questions about Java, programming, general knowledge, or anything unrelated to customer orders and store policies.\n"
+  }, {
+    "role" : "user",
+    "content" : "What is the difference between a Java record and a class?\nYou must answer strictly with one of these enums:\nORDER_SUPPORT\nGENERAL_TECH"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ ]
+}
+
+2026-12-15T17:46:02.272+01:00  INFO 23344 --- [langchain4j-demo] [io-9292-exec-10] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 337], [content-type: application/json; charset=utf-8], [date: Tue, 15 Dec 2026 16:46:02 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-15T16:46:02.2679529Z","message":{"role":"assistant","content":"GENERAL_TECH"},"done":true,"done_reason":"stop","total_duration":10559335200,"load_duration":5244039100,"prompt_eval_count":103,"prompt_eval_cached_count":0,"prompt_eval_duration":4827816000,"eval_count":4,"eval_duration":481407000}
+
+TRIAGE ROUTED TO -> GENERAL_TECH
+2026-12-15T17:46:02.306+01:00  INFO 23344 --- [langchain4j-demo] [io-9292-exec-10] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "You are a helpful Java assistant. Keep answers under 4 sentences."
+  }, {
+    "role" : "user",
+    "content" : "What is the difference between a Java record and a class?"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ ]
+}
+
+2026-12-15T17:46:14.919+01:00  INFO 23344 --- [langchain4j-demo] [io-9292-exec-10] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 687], [content-type: application/json; charset=utf-8], [date: Tue, 15 Dec 2026 16:46:14 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-15T16:46:14.9176446Z","message":{"role":"assistant","content":"In Java, a record is a concise way to define a class that mainly holds data. Unlike a regular class, a record automatically generates a constructor, getters, and a toString method. Records are intended to be immutable and are typically used for simple data structures. They were introduced in Java 14 as a preview feature and became a standard feature in Java 16."},"done":true,"done_reason":"stop","total_duration":12607688800,"load_duration":9060500,"prompt_eval_count":41,"prompt_eval_cached_count":5,"prompt_eval_duration":1816810000,"eval_count":74,"eval_duration":10769929000}
+
+============= USING SWITCH IN RETURN -----
+2026-12-15T18:01:50.575+01:00  INFO 20276 --- [langchain4j-demo] [nio-9292-exec-2] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "Classify the user's message into one of the following categories:\n- ORDER_SUPPORT: Questions about orders, delivery status, tracking, cancellations, refunds, or store return policies.\n- GENERAL_TECH: Questions about Java, programming, general knowledge, or anything unrelated to customer orders and store policies.\n"
+  }, {
+    "role" : "user",
+    "content" : "What is the difference between a Java record and a class?\nYou must answer strictly with one of these enums:\nORDER_SUPPORT\nGENERAL_TECH"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ ]
+}
+
+2026-12-15T18:02:01.634+01:00  INFO 20276 --- [langchain4j-demo] [nio-9292-exec-2] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 337], [content-type: application/json; charset=utf-8], [date: Tue, 15 Dec 2026 17:02:01 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-15T17:02:01.6292747Z","message":{"role":"assistant","content":"GENERAL_TECH"},"done":true,"done_reason":"stop","total_duration":11040852900,"load_duration":5415727200,"prompt_eval_count":103,"prompt_eval_cached_count":0,"prompt_eval_duration":5162794000,"eval_count":4,"eval_duration":455364000}
+
+TRIAGE ROUTED TO -> GENERAL_TECH
+2026-12-15T18:02:01.660+01:00  INFO 20276 --- [langchain4j-demo] [nio-9292-exec-2] d.l.http.client.log.LoggingHttpClient    : HTTP request:
+- method: POST
+- url: http://localhost:11434/api/chat
+- headers: [Content-Type: application/json]
+- body: {
+  "model" : "llama3.1",
+  "messages" : [ {
+    "role" : "system",
+    "content" : "You are a helpful Java assistant. Keep answers under 4 sentences."
+  }, {
+    "role" : "user",
+    "content" : "What is the difference between a Java record and a class?"
+  } ],
+  "options" : {
+    "temperature" : 0.2,
+    "stop" : [ ]
+  },
+  "stream" : false,
+  "tools" : [ ]
+}
+
+2026-12-15T18:02:13.114+01:00  INFO 20276 --- [langchain4j-demo] [nio-9292-exec-2] d.l.http.client.log.LoggingHttpClient    : HTTP response:
+- status code: 200
+- headers: [content-length: 686], [content-type: application/json; charset=utf-8], [date: Tue, 15 Dec 2026 17:02:13 GMT]
+- body: {"model":"llama3.1","created_at":"2026-12-15T17:02:13.1131693Z","message":{"role":"assistant","content":"In Java, a record is a concise way to represent immutable data. Unlike a class, a record has a simpler syntax and automatically generates implementations for equals, hashCode, and toString methods. Records are also immutable by default, meaning their state cannot be changed once they are created. This makes them suitable for representing simple data structures."},"done":true,"done_reason":"stop","total_duration":11447526900,"load_duration":7933900,"prompt_eval_count":41,"prompt_eval_cached_count":5,"prompt_eval_duration":1871395000,"eval_count":66,"eval_duration":9556547000}
